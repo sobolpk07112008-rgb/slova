@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Слова и иероглифы</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Карточки английских слов и китайских иероглифов. Работают без сети и без аккаунта.">
+<meta name="theme-color" content="#1d5748">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-title" content="Слова">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-tab="study">
+
+<nav aria-label="Разделы">
+  <button type="button" data-go="study" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16" stroke-dasharray="2 2"/></svg>Учить</button>
+  <button type="button" data-go="words">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Слова</button>
+  <button type="button" data-go="files">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V5M8 5 4 9M8 5l4 4M16 4v15M16 19l-4-4M16 19l4-4"/></svg>Файлы</button>
+</nav>
+
+<p id="warn" role="alert" hidden></p>
+
+<main>
+  <section id="study" aria-label="Учить">
+    <h1 class="sr">Слова и иероглифы</h1>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Язык" id="langs">
+        <button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button><button type="button" data-lang="all">Всё</button>
+      </div>
+      <div class="seg" role="group" aria-label="Режим" id="modes">
+        <button type="button" data-mode="cards">Карточки</button><button type="button" data-mode="context">Контекст</button>
+      </div>
+      <button type="button" class="icon" id="openOpts" aria-label="Настройки занятия">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+    </div>
+    <div class="status"><span id="left"></span><button type="button" id="undo" hidden>Вернуть карточку</button></div>
+    <div id="card"></div>
+  </section>
+
+  <section id="words" aria-labelledby="wordsT" hidden>
+    <div class="head"><h2 id="wordsT">Слова</h2><button type="button" class="main" id="add">Добавить</button></div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Поиск" aria-label="Поиск по иероглифу, пиньиню или переводу" autocomplete="off" autocapitalize="off">
+      <select id="deckF" aria-label="Колода"></select>
+    </div>
+    <p id="count" class="muted" aria-live="polite"></p>
+    <ul id="list"></ul>
+    <button type="button" id="more" hidden>Показать ещё</button>
+  </section>
+
+  <section id="files" aria-labelledby="filesT" hidden>
+    <div class="head"><h2 id="filesT">Файлы</h2></div>
+    <div class="cols">
+      <div>
+        <h3>Выгрузить</h3>
+        <label for="expDeck">Какие карточки</label>
+        <select id="expDeck"></select>
+        <label class="check"><input type="checkbox" id="expProg" checked> Вместе с прогрессом повторений</label>
+        <div class="row"><button type="button" class="main" data-exp="csv">Скачать CSV</button><button type="button" class="main" data-exp="md">Скачать Markdown</button></div>
+        <div class="row" id="shareRow" hidden><button type="button" data-share="csv">Отправить CSV</button><button type="button" data-share="md">Отправить Markdown</button></div>
+        <p class="muted">Файл с прогрессом — это и есть резервная копия. Карточки хранятся только на этом устройстве, поэтому выгружайте её время от времени и перед сменой телефона.</p>
+        <h3>На телефоне без сети</h3>
+        <p id="offline"></p>
+        <button type="button" id="install" hidden>Установить на устройство</button>
+        <button type="button" id="reseed">Вернуть удалённые стартовые слова</button>
+      </div>
+      <div>
+        <h3>Загрузить</h3>
+        <label class="drop" for="file" id="drop"><b>Выбрать CSV или Markdown</b><span>или перетащить файл сюда</span></label>
+        <input type="file" id="file" class="sr" accept=".csv,.tsv,.txt,.md,.markdown,text/csv,text/markdown,text/plain">
+        <label for="paste">Или вставить текст</label>
+        <textarea id="paste" rows="5" spellcheck="false" placeholder="银行; yin2hang2; bank; банк&#10;- 雪 (xuě) — snow — снег"></textarea>
+        <button type="button" id="check">Проверить текст</button>
+        <div id="preview" aria-live="polite"></div>
+        <details><summary>Какие файлы подходят</summary>
+          <p>CSV с разделителем «,», «;» или табуляцией. Столбцы узнаются по заголовкам: <code>word</code>, <code>reading</code>, <code>en</code>, <code>ru</code>, <code>example</code>, <code>example_reading</code>, <code>example_ru</code>, <code>deck</code>, — или по русским: «Слово», «Пиньинь», «Перевод», «Пример», «Колода». Без заголовков назначение столбцов определяется по содержимому.</p>
+          <p>Markdown: таблицы и списки вида <code>- 雪 (xuě) — snow — снег</code>. Заголовок над ними становится колодой.</p>
+          <p>Пиньинь можно писать цифрами: <code>ni3hao3</code> станет <code>nǐhǎo</code>. В английском примере отметьте слово звёздочками, если его форма изменилась: <code>He *went* home.</code></p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="opts" aria-labelledby="optsT">
+  <form method="dialog">
+    <h2 id="optsT">Настройки занятия</h2>
+    <label for="oDeck">Колода</label><select id="oDeck"></select>
+    <label for="oDir">Что показывать сначала</label>
+    <select id="oDir"><option value="word">Слово, вспоминать перевод</option><option value="tr">Перевод, вспоминать слово</option></select>
+    <label for="oNew">Новых слов в день</label><input id="oNew" type="number" min="0" max="200" inputmode="numeric">
+    <label class="check"><input type="checkbox" id="oHint"> Показывать пиньинь и цвет тона до ответа</label>
+    <div class="legend" id="legend"></div>
+    <div class="row end"><button class="main" id="oOk">Готово</button></div>
+  </form>
+</dialog>
+
+<dialog id="edit" aria-labelledby="editT">
+  <form id="editForm" autocomplete="off">
+    <h2 id="editT">Новая карточка</h2>
+    <div class="seg" role="radiogroup" aria-label="Язык карточки">
+      <label><input type="radio" name="lang" value="zh"><span>中文</span></label><label><input type="radio" name="lang" value="en"><span>English</span></label>
+    </div>
+    <div id="pv" aria-hidden="true"></div>
+    <label for="eWord">Слово</label><input id="eWord" name="word" required autocapitalize="off">
+    <label for="eReading" id="eReadingL">Пиньинь</label><input id="eReading" name="reading" autocapitalize="off" spellcheck="false">
+    <p class="muted" id="eNote"></p>
+    <label for="eRu">Русский перевод</label><input id="eRu" name="ru">
+    <label for="eEn" id="eEnL">Английский перевод</label><input id="eEn" name="en" autocapitalize="off">
+    <label for="eEx">Предложение с этим словом</label><textarea id="eEx" name="ex" rows="2"></textarea>
+    <p class="muted" id="eGap"></p>
+    <div id="eExRBox"><label for="eExR">Пиньинь предложения</label><input id="eExR" name="exReading" autocapitalize="off" spellcheck="false"></div>
+    <label for="eExRu">Перевод предложения</label><input id="eExRu" name="exRu">
+    <label for="eDeck">Колода</label><input id="eDeck" name="deck" list="decks"><datalist id="decks"></datalist>
+    <p id="eErr" role="alert"></p>
+    <div class="row end"><button type="button" id="eDel" class="danger">Удалить</button><button type="button" id="eCancel">Отмена</button><button class="main">Сохранить</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="deck.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
